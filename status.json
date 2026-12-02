@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T20:27:06+08:00",
+  "generated_at": "2026-12-02T21:52:44+08:00",
   "date": "2026-12-02",
   "timezone": "Asia/Taipei",
   "is_trading_day": true,
@@ -66,15 +66,15 @@
       "schedule": "21:30",
       "days": "trading",
       "line": true,
-      "status": "pending",
-      "last_run": null,
-      "note": "尚未到排程時間",
+      "status": "ok",
+      "last_run": "2026-12-02T21:44:39+08:00",
+      "note": "已找到當日產出",
       "history": [
         {
           "date": "2026-12-02",
-          "status": "pending",
-          "last_run": null,
-          "note": "尚未到排程時間"
+          "status": "ok",
+          "last_run": "2026-12-02T21:44:39+08:00",
+          "note": "已找到當日產出"
         },
         {
           "date": "2026-12-01",
@@ -342,13 +342,13 @@
       "days": "trading",
       "line": true,
       "status": "late",
-      "last_run": "2026-12-02T20:26:09+08:00",
+      "last_run": "2026-12-02T20:28:02+08:00",
       "note": "已產出，但晚於寬限（20:00 + 20 分）",
       "history": [
         {
           "date": "2026-12-02",
           "status": "late",
-          "last_run": "2026-12-02T20:26:09+08:00",
+          "last_run": "2026-12-02T20:28:02+08:00",
           "note": "已產出，但晚於寬限（20:00 + 20 分）"
         },
         {
