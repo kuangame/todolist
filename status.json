@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T20:33:50+08:00",
+  "generated_at": "2026-12-03T21:58:44+08:00",
   "date": "2026-12-03",
   "timezone": "Asia/Taipei",
   "is_trading_day": true,
@@ -66,15 +66,15 @@
       "schedule": "21:30",
       "days": "trading",
       "line": true,
-      "status": "pending",
-      "last_run": null,
-      "note": "尚未到排程時間",
+      "status": "ok",
+      "last_run": "2026-12-03T21:42:40+08:00",
+      "note": "已找到當日產出",
       "history": [
         {
           "date": "2026-12-03",
-          "status": "pending",
-          "last_run": null,
-          "note": "尚未到排程時間"
+          "status": "ok",
+          "last_run": "2026-12-03T21:42:40+08:00",
+          "note": "已找到當日產出"
         },
         {
           "date": "2026-12-02",
