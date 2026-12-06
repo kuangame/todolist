@@ -920,6 +920,56 @@
     .opnote-card-img:hover { opacity: 0.85; }
     .opnote-status { font-family: var(--mono); font-size: 11px; color: var(--text-3); text-align: right; margin-top: 8px; }
 
+    /* ── 股票資訊 ─────────────────────────────── */
+    #tab-stockinfo {
+      --pm-font: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      --pm-pad: 20px;
+    }
+    #si-content {
+      max-width: 940px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
+      font-family: var(--pm-font); font-size: 14.5px; line-height: 1.75; color: var(--text-2); overflow-wrap: anywhere;
+    }
+    .si-msg {
+      color: var(--text-3); text-align: center; padding: 40px; font-family: var(--mono); font-size: 13px;
+      background: var(--surface); border: 1px solid var(--border-dim); border-radius: var(--radius-lg); margin: 0;
+    }
+    .si-msg.si-err { color: var(--neg); }
+    .si-group > summary { padding: 14px var(--pm-pad); }
+    .si-group > summary h2 { font-size: 17px; font-weight: 700; color: var(--text); margin: 0; line-height: 1.4; flex: none; }
+    .si-count { font-family: var(--mono); font-size: 12px; color: var(--text-3); flex: none; }
+    .si-upd { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--text-3); white-space: nowrap; }
+    .si-upd b { color: var(--text-2); font-weight: 600; }
+    .si-group-body { padding: 0 var(--pm-pad) var(--pm-pad); display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border-dim); padding-top: 14px; }
+    .si-item { background: var(--surface-2); }
+    .si-item > summary { padding: 11px 16px; }
+    .si-item > summary h3 { font-size: 15px; font-weight: 700; color: var(--text); margin: 0; }
+    .si-item > summary .si-date { font-family: var(--mono); font-size: 12px; color: var(--text-3); margin-left: auto; white-space: nowrap; }
+    .si-item > summary:hover h3 { color: var(--accent); }
+    .si-item[open] > summary { border-bottom: 1px solid var(--border-dim); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+    .si-body { padding: 4px 16px 16px; max-width: 46em; }
+    .si-body > :first-child { margin-top: 10px; }
+    .si-body h3 { font-size: 14.5px; color: var(--text); margin: 18px 0 6px; padding-left: 8px; border-left: 3px solid var(--accent); line-height: 1.4; }
+    .si-body p { margin: 8px 0; }
+    .si-body ul, .si-body ol { padding-left: 22px; margin: 8px 0; }
+    .si-body li { margin-bottom: 6px; }
+    .si-body li::marker { color: var(--text-3); }
+    .si-body strong { color: var(--text); font-weight: 600; }
+    .si-body a { color: var(--accent); text-decoration: none; }
+    .si-body a:hover { text-decoration: underline; }
+    .si-body .pm-table-wrap { max-width: none; }
+    #si-content .pm-table th { letter-spacing: 0; text-transform: none; }
+    #si-content .pm-table td { font-family: var(--pm-font); font-size: inherit; font-weight: 400; color: var(--text-2); }
+    #si-content .pm-table td:first-child { color: var(--text); font-weight: 500; }
+    #si-content .pm-table .pm-r { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #si-content .pm-table .pm-l { text-align: left; }
+    @media (max-width: 600px) {
+      #tab-stockinfo { --pm-pad: 13px; }
+      #si-content { font-size: 14px; gap: 10px; }
+      .si-item > summary { padding: 10px 12px; }
+      .si-body { padding: 2px 12px 14px; }
+      .si-upd .si-upd-l { display: none; }
+    }
+
     /* ── 盤後快報 ─────────────────────────────── */
     #tab-postmarket {
       --pm-up: var(--neg);   /* 台灣慣例：漲紅 */
@@ -1416,6 +1466,7 @@
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('calc', this)">▸ 交割</button>
     <button class="tab-btn" onclick="switchTab('postmarket', this)">▸ 盤後快報</button>
+    <button class="tab-btn" onclick="switchTab('stockinfo', this)">▸ 股票資訊</button>
     <button class="tab-btn" onclick="switchTab('opnotes', this)">📝 操作筆記</button>
     <button class="tab-btn" onclick="switchTab('project', this)">▸ Project</button>
     <button class="tab-btn" onclick="switchTab('monitor', this)">⏱ 排程監控</button>
@@ -1567,6 +1618,13 @@
       <span class="pm-updated"><span class="pm-upd-l">最後更新 </span><b id="pm-updated">—</b></span>
     </div>
     <div id="pm-content"><p class="pm-msg">切換到此 tab 後自動載入</p></div>
+  </div>
+
+  <!-- 股票資訊 Tab
+       資料：stockinfo/gooaye.json（股癌重點）、stockinfo/group.json（股票小組每日結論）
+       新增一筆用 scripts/add_stockinfo.py（會自動 commit + push）。公開網站，不放帳戶金額。 -->
+  <div class="tab-panel" id="tab-stockinfo">
+    <div id="si-content"><p class="si-msg">切換到此 tab 後自動載入</p></div>
   </div>
 
   <!-- 操作筆記 Tab -->
@@ -3524,10 +3582,129 @@
     document.body.appendChild(overlay);
   }
 
+  // ── 股票資訊 ──────────────────────────────────────────────
+  // 資料：stockinfo/gooaye.json、stockinfo/group.json → { updated: 'YYYY-MM-DD', items: [{ date, title, body(markdown 子集) }] }
+  // 摺疊狀態：localStorage si-collapse:<區塊或 區塊|日期|標題> = 'open' / 'closed'；沒動過的：區塊展開，只有最新一筆展開
+  const SI_SECTIONS = [
+    { kind: 'gooaye', title: '股癌重點', file: 'stockinfo/gooaye.json' },
+    { kind: 'group', title: '股票小組每日結論', file: 'stockinfo/group.json' },
+  ];
+  const SI_PREFIX = 'si-collapse:';
+  let siLoaded = false;
+  function siEsc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+  function siInline(t) {
+    return siEsc(t)
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+  function siCells(line) {
+    return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  }
+  // 簡易 markdown：### 小標、- / 1. 清單、| 表格 |、**粗體**、[文字](http 連結)、空行分段
+  function siMd(src) {
+    const lines = String(src || '').replace(/\r/g, '').split('\n');
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const l = lines[i];
+      if (!l.trim()) { i++; continue; }
+      let m;
+      if ((m = l.match(/^#{1,4}\s+(.*)$/))) { out.push(`<h3>${siInline(m[1])}</h3>`); i++; continue; }
+      if (/^\s*\|/.test(l)) {
+        const rows = [];
+        while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+        const head = siCells(rows[0]);
+        const sep = rows[1] && /^[\s|:\-]+$/.test(rows[1]) ? siCells(rows[1]) : null;
+        const al = head.map((_, k) => sep && /^-+:$/.test(sep[k] || '') ? 'pm-r' : 'pm-l');
+        const body = rows.slice(sep ? 2 : 1).map(r => {
+          const c = siCells(r);
+          return '<tr>' + head.map((_, k) => `<td class="${al[k]}">${siInline(c[k] || '')}</td>`).join('') + '</tr>';
+        }).join('');
+        out.push('<div class="pm-table-wrap"><table class="pm-table"><thead><tr>' +
+          head.map((h, k) => `<th class="${al[k]}">${siInline(h)}</th>`).join('') + `</tr></thead><tbody>${body}</tbody></table></div>`);
+        continue;
+      }
+      if (/^\s*(?:[-*•]|\d+[.)])\s+/.test(l)) {
+        const ordered = /^\s*\d+[.)]/.test(l);
+        const items = [];
+        while (i < lines.length && /^\s*(?:[-*•]|\d+[.)])\s+/.test(lines[i])) {
+          items.push(lines[i++].replace(/^\s*(?:[-*•]|\d+[.)])\s+/, ''));
+        }
+        const tag = ordered ? 'ol' : 'ul';
+        out.push(`<${tag}>` + items.map(x => `<li>${siInline(x)}</li>`).join('') + `</${tag}>`);
+        continue;
+      }
+      const para = [];
+      while (i < lines.length && lines[i].trim() && !/^#{1,4}\s/.test(lines[i]) && !/^\s*\|/.test(lines[i]) &&
+             !/^\s*(?:[-*•]|\d+[.)])\s+/.test(lines[i])) para.push(lines[i++].trim());
+      out.push(`<p>${siInline(para.join(' '))}</p>`);
+    }
+    return out.join('');
+  }
+  function siFoldGet(key) {
+    try {
+      const v = localStorage.getItem(SI_PREFIX + key);
+      return v === 'open' ? true : v === 'closed' ? false : null;
+    } catch (e) { return null; }
+  }
+  function siFoldSet(key, open) {
+    try { localStorage.setItem(SI_PREFIX + key, open ? 'open' : 'closed'); } catch (e) { /* 無痕模式等 */ }
+  }
+  function siOpenAttr(key, dflt) {
+    const v = siFoldGet(key);
+    return (v === null ? dflt : v) ? ' open' : '';
+  }
+  function siRender(results) {
+    return SI_SECTIONS.map((sec, idx) => {
+      const r = results[idx];
+      const head = (n, upd) => `<summary><h2>${sec.title}</h2><span class="si-count">${n}</span>` +
+        `<span class="si-upd"><span class="si-upd-l">最後更新 </span><b>${siEsc(upd || '—')}</b></span></summary>`;
+      if (r.err) {
+        return `<details class="pm-card pm-fold si-group" data-si="${sec.kind}"${siOpenAttr(sec.kind, true)}>${head('', '')}` +
+          `<div class="si-group-body"><p class="si-msg si-err">⚠ 無法載入${sec.title}：${siEsc(r.err)}</p></div></details>`;
+      }
+      const items = (r.data.items || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const cards = items.length ? items.map((it, n) => {
+        const key = `${sec.kind}|${it.date}|${it.title}`;
+        return `<details class="pm-card pm-fold si-item" data-si="${siEsc(key)}"${siOpenAttr(key, n === 0)}>` +
+          `<summary><h3>${siEsc(it.title)}</h3><span class="si-date">${siEsc(it.date)}</span></summary>` +
+          `<div class="si-body">${siMd(it.body)}</div></details>`;
+      }).join('') : '<p class="si-msg">— 尚無資料 —</p>';
+      return `<details class="pm-card pm-fold si-group" data-si="${sec.kind}"${siOpenAttr(sec.kind, true)}>` +
+        `${head(items.length + ' 筆', r.data.updated || (items[0] && items[0].date))}<div class="si-group-body">${cards}</div></details>`;
+    }).join('');
+  }
+  async function loadStockInfo(force) {
+    const box = document.getElementById('si-content');
+    if (!box || (siLoaded && !force)) return;
+    box.innerHTML = '<p class="si-msg">載入中…</p>';
+    const results = await Promise.all(SI_SECTIONS.map(async sec => {
+      try {
+        const r = await fetch(`${sec.file}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return { data: await r.json() };
+      } catch (e) {
+        return { err: e && e.message ? e.message : String(e) };
+      }
+    }));
+    box.innerHTML = siRender(results);
+    siLoaded = results.every(r => !r.err);
+  }
+  // 點標題後記住展開／收合（含鍵盤 Enter／空白鍵，瀏覽器會轉成 click）
+  document.addEventListener('click', e => {
+    const sum = e.target.closest && e.target.closest('#si-content summary');
+    if (!sum) return;
+    const d = sum.parentElement;
+    setTimeout(() => { if (d && d.dataset.si) siFoldSet(d.dataset.si, d.open); }, 0);
+  });
+
   const _switchTab = switchTab;
   switchTab = function(name, btn) {
     _switchTab(name, btn);
     if (name === 'postmarket') loadPostmarket();
+    if (name === 'stockinfo') loadStockInfo();
     if (name === 'opnotes') { setupOpNotePaste(); loadOpNotes(); }
   };
   // 分享連結 #postmarket=YYYYMMDD → 直接開盤後快報分頁
