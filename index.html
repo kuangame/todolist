@@ -3068,8 +3068,8 @@
     const close = get(/^加權指數/).match(new RegExp(NUM));
     if (close) chips.push({ l: '加權指數', v: close[0], d: dir });
     if (cm) chips.push({ l: '漲跌（點）', v: cm[1].replace(/\s/g, ''), s: cm[2], d: dir });
-    const amt = get(/^成交金額/).match(new RegExp(`${NUM}\\s*億元?`));
-    if (amt) chips.push({ l: '成交金額', v: amt[0].replace(/\s*億元?/, ' 億') });
+    const amt = get(/^(?:上市)?成交金額/).match(new RegExp(`${NUM}\\s*億元?`));
+    if (amt) chips.push({ l: '上市成交金額', v: amt[0].replace(/\s*億元?/, ' 億') });
     const otcRaw = get(/^櫃買指數/);
     const otc = otcRaw.match(new RegExp(`^${NUM}`));
     if (otc) {
