@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T08:25:39+08:00",
+  "generated_at": "2026-12-14T20:25:35+08:00",
   "date": "2026-12-14",
   "timezone": "Asia/Taipei",
   "is_trading_day": true,
@@ -287,13 +287,13 @@
       "days": "trading",
       "line": false,
       "status": "ok",
-      "last_run": "2026-12-14T07:35:21+08:00",
+      "last_run": "2026-12-14T19:26:19+08:00",
       "note": "已找到當日產出",
       "history": [
         {
           "date": "2026-12-14",
           "status": "ok",
-          "last_run": "2026-12-14T07:35:21+08:00",
+          "last_run": "2026-12-14T19:26:19+08:00",
           "note": "已找到當日產出"
         },
         {
@@ -397,13 +397,13 @@
       "days": "trading",
       "line": false,
       "status": "ok",
-      "last_run": "2026-12-14T07:35:27+08:00",
+      "last_run": "2026-12-14T19:43:27+08:00",
       "note": "已找到當日產出",
       "history": [
         {
           "date": "2026-12-14",
           "status": "ok",
-          "last_run": "2026-12-14T07:35:27+08:00",
+          "last_run": "2026-12-14T19:43:27+08:00",
           "note": "已找到當日產出"
         },
         {
@@ -451,15 +451,15 @@
       "schedule": null,
       "days": "trading",
       "line": false,
-      "status": "pending",
+      "status": "ok",
       "last_run": null,
-      "note": "對帳簿當日尚未寫入；確切排程時間未確認",
+      "note": "pnl.json 已有當日鍵（未讀取金額）",
       "history": [
         {
           "date": "2026-12-14",
-          "status": "pending",
+          "status": "ok",
           "last_run": null,
-          "note": "對帳簿當日尚未寫入；確切排程時間未確認"
+          "note": "pnl.json 已有當日鍵（未讀取金額）"
         },
         {
           "date": "2026-12-13",
