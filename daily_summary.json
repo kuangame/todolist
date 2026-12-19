@@ -1,9 +1,10 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "items": [
-    "晨報系統穩定運行中，每天 7:30 自動送出，平均 33 秒完成",
-    "名片整理系統核心功能完成，待實測真實名片並設定自動排程",
-    "股票匯集器 Dashboard 整合完成，目前手動執行 stock_sync.py",
-    "Discord 晨報行事曆權限待確認，明天查看 discord-morning-error.log"
+    "晨報系統穩定運行中，Haiku API 平均 33 秒完成",
+    "名片系統核心功能完成，待實測真實名片與自動排程",
+    "股票匯集器缺自動排程，目前手動執行 stock_sync.py",
+    "Discord 晨報行事曆權限待確認，明天查 discord-morning-error.log",
+    "Dashboard 晨報單頁化已完成，本機改檔待推 GitHub"
   ]
 }
