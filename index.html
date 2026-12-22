@@ -415,6 +415,25 @@
       letter-spacing: 0.5px;
     }
     .calc-cash-total { white-space: nowrap; }
+    /* 交割頁工具列：最後同步／重抓損益餘額／重新載入 */
+    .calc-sync-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+      margin: -2px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-dim);
+      font-family: var(--mono); font-size: 12px; color: var(--text-3);
+    }
+    .calc-sync-time { white-space: nowrap; }
+    .calc-sync-time b { color: var(--text-2); font-weight: 600; }
+    .calc-sync-status { min-width: 0; color: var(--text-2); }
+    .calc-sync-status.is-error { color: var(--neg); }
+    .calc-sync-status.is-ok { color: var(--pos); }
+    .calc-sync-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+    .calc-sync-btn {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-2); font-family: var(--mono); font-size: 12px;
+      padding: 5px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    }
+    .calc-sync-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+    .calc-sync-btn:disabled { cursor: default; opacity: .6; }
     .calc-cash-total #cash-total { font-family: var(--mono); font-size: 16px; margin-left: 6px; }
     .calc-cash-fields {
       display: grid;
@@ -1499,6 +1518,14 @@
    <div class="calc-layout">
    <div class="calc-main">
     <div class="calc-cash-row">
+      <div class="calc-sync-bar">
+        <span class="calc-sync-time">最後同步：<b id="calc-synced-at">—</b></span>
+        <span class="calc-sync-status" id="calc-sync-status" aria-live="polite"></span>
+        <span class="calc-sync-btns">
+          <button class="calc-sync-btn" id="calc-refresh-btn" onclick="calcRequestRefresh()" title="通知工作室電腦重抓損益與券商餘額">⚡ 重抓損益／餘額</button>
+          <button class="calc-sync-btn" id="calc-reload-btn" onclick="calcReloadAll()" title="從 GitHub 重新載入最新資料">↻ 重新載入</button>
+        </span>
+      </div>
       <div class="calc-cash-head">
         <span>CASH <span id="date-today" style="color:var(--text-3);font-size:11px;font-family:var(--mono);font-weight:400;"></span></span>
         <span class="calc-cash-total">現金合計 <span id="cash-total">—</span></span>
@@ -2428,12 +2455,136 @@
         calcSha = data.sha;
         calcData = normalizeCalcData(JSON.parse(b64decode(data.content)));
         rollCalcIfNeeded();
+        calcUpdateSyncedAt();
       }
       buildCalcRows();
       calcRecalc();
     } catch (e) {
       buildCalcRows();
     }
+  }
+
+  // ── 交割頁工具列：最後同步／⚡ 重抓損益餘額／↻ 重新載入 ──────────
+  const REFRESH_ISSUE_URL = `https://api.github.com/repos/${REPO}/issues/2/comments`;
+  const CALC_POLL_MS = 15000, CALC_POLL_MAX = 16;   // 每 15 秒，最多 4 分鐘
+  let calcPollTimer = null;
+
+  function calcTaipeiTime(iso, withDate = true) {
+    const d = new Date(iso);
+    if (!iso || isNaN(d)) return null;
+    const p = {};
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    return (withDate ? `${p.month}/${p.day} ` : '') + `${p.hour}:${p.minute}`;
+  }
+
+  function calcUpdateSyncedAt() {
+    const el = document.getElementById('calc-synced-at');
+    if (!el) return;
+    el.textContent = calcTaipeiTime(calcData.syncedAt) || calcData.cashSyncDate || '—';
+  }
+
+  function calcSetSyncStatus(msg, kind) {
+    const el = document.getElementById('calc-sync-status');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'calc-sync-status' + (kind ? ' is-' + kind : '');
+  }
+
+  async function calcReloadAll() {
+    if (!getToken()) { showToast('請先設定 GitHub Token', 'error'); openTokenModal(); return; }
+    const btn = document.getElementById('calc-reload-btn');
+    if (btn.classList.contains('is-loading')) return;
+    setBtnLoading(btn, true, '載入中…');
+    try {
+      await Promise.all([loadCalc(), loadPnl(), loadHoldings()]);
+      showToast('已重新載入最新資料', 'success', 2000);
+    } finally {
+      setBtnLoading(btn, false);
+    }
+  }
+
+  // 讀 calculator.json 的 sha 與 syncedAt（輪詢用；ghGet 會繞過快取）
+  async function calcSnapshot() {
+    const data = await ghGet('calculator.json');
+    if (!data) return { sha: null, syncedAt: null };
+    let syncedAt = null;
+    try { syncedAt = JSON.parse(b64decode(data.content)).syncedAt || null; } catch (e) { /* ignore */ }
+    return { sha: data.sha, syncedAt };
+  }
+
+  async function calcRequestRefresh() {
+    const btn = document.getElementById('calc-refresh-btn');
+    if (btn.disabled) return;
+    if (!getToken()) {
+      showToast('請先輸入 GitHub Token', 'error');
+      openTokenModal();
+      return;
+    }
+    clearTimeout(calcPollTimer);
+    setBtnLoading(btn, true, '重抓中…');
+    calcSetSyncStatus('送出中…');
+    const restore = (msg, kind) => { setBtnLoading(btn, false); calcSetSyncStatus(msg, kind); };
+    const errMsg = e => (e && e.message ? e.message : String(e));
+
+    let base;
+    try {
+      base = await calcSnapshot();
+    } catch (e) {
+      restore('讀取 calculator.json 失敗：' + errMsg(e), 'error');
+      showToast('讀取 calculator.json 失敗：' + errMsg(e), 'error');
+      return;
+    }
+
+    try {
+      const res = await fetch(REFRESH_ISSUE_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `token ${getToken()}`,
+          Accept: 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ body: 'refresh:full ' + new Date().toISOString() }),
+      });
+      if (!res.ok) {
+        const hint = res.status === 401 ? '（Token 無效）'
+          : res.status === 403 ? '（Token 權限不足或被限流）'
+          : res.status === 404 ? '（找不到 issue 或 Token 無權限）' : '';
+        throw new Error(`HTTP ${res.status}${hint}`);
+      }
+    } catch (e) {
+      restore('通知失敗：' + errMsg(e), 'error');
+      showToast('重抓通知失敗：' + errMsg(e), 'error', 5000);
+      return;
+    }
+
+    calcSetSyncStatus('已通知重抓，等待更新（約 1–3 分鐘）…');
+    let tries = 0;
+    const poll = async () => {
+      tries++;
+      try {
+        const cur = await calcSnapshot();
+        // 本頁自己的 saveCalc 也會改 sha（calcSha 會同步成新 sha），那種變動不算同步完成
+        const ownWrite = cur.sha === calcSha && cur.syncedAt === base.syncedAt;
+        if (cur.sha !== base.sha && ownWrite) base.sha = cur.sha;
+        if (cur.syncedAt !== base.syncedAt || cur.sha !== base.sha) {
+          await Promise.all([loadCalc(), loadPnl(), loadHoldings()]);
+          const hm = calcTaipeiTime(new Date().toISOString(), false);
+          restore(`已更新（${hm}）`, 'ok');
+          showToast('損益／餘額已更新', 'success');
+          return;
+        }
+      } catch (e) { /* 單次輪詢失敗就等下一輪 */ }
+      if (tries >= CALC_POLL_MAX) {
+        restore('尚未收到更新，請確認工作室電腦是否開機，或稍後按「重新載入」', 'error');
+        showToast('尚未收到更新，請確認工作室電腦是否開機，或稍後按「重新載入」', 'error', 6000);
+        return;
+      }
+      calcPollTimer = setTimeout(poll, CALC_POLL_MS);
+    };
+    calcPollTimer = setTimeout(poll, CALC_POLL_MS);
   }
 
   // ── 對帳簿（pnl.json：{"YYYY-MM-DD": {"富邦": n, "元大": n, "凱基": n, "富邦期貨": n, "vol": {"富邦": n, "元大": n, "凱基": n}}}）──
@@ -3700,17 +3851,33 @@
     setTimeout(() => { if (d && d.dataset.si) siFoldSet(d.dataset.si, d.open); }, 0);
   });
 
+  const DASH_TABS = ['calc', 'postmarket', 'stockinfo', 'opnotes', 'project', 'monitor'];
   const _switchTab = switchTab;
   switchTab = function(name, btn) {
     _switchTab(name, btn);
+    // 記住目前分頁：網址 hash + localStorage（重新整理後停在原分頁）
+    // 已在 #postmarket=YYYYMMDD 又切到 postmarket 時保留日期；pmShow 之後也會自己改回 #postmarket=日期
+    if (DASH_TABS.includes(name)) {
+      if (!(name === 'postmarket' && pmHashKey()) && history.replaceState && location.hash !== '#' + name) {
+        history.replaceState(null, '', '#' + name);
+      }
+      try { localStorage.setItem('dash-tab', name); } catch (e) { /* ignore */ }
+    }
     if (name === 'postmarket') loadPostmarket();
     if (name === 'stockinfo') loadStockInfo();
     if (name === 'opnotes') { setupOpNotePaste(); loadOpNotes(); }
   };
-  // 分享連結 #postmarket=YYYYMMDD → 直接開盤後快報分頁
-  if (pmHashKey()) {
-    const pmBtn = document.querySelector(`.tab-btn[onclick*="'postmarket'"]`);
-    if (pmBtn) switchTab('postmarket', pmBtn);
+  // 啟動分頁：分享連結 #postmarket=YYYYMMDD > 網址 #分頁 > localStorage dash-tab > 預設 calc
+  {
+    const hashTab = (location.hash || '').slice(1);
+    let savedTab = null;
+    try { savedTab = localStorage.getItem('dash-tab'); } catch (e) { /* ignore */ }
+    const targetTab = pmHashKey() ? 'postmarket'
+      : DASH_TABS.includes(hashTab) ? hashTab
+      : DASH_TABS.includes(savedTab) ? savedTab
+      : 'calc';
+    const tabBtn = document.querySelector(`.tab-btn[onclick*="'${targetTab}'"]`);
+    switchTab(targetTab, tabBtn);
   }
 
   // ── 啟動 ──────────────────────────────────────────────────
