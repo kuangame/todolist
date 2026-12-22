@@ -2465,7 +2465,9 @@
   }
 
   // ── 交割頁工具列：最後同步／⚡ 重抓損益餘額／↻ 重新載入 ──────────
-  const REFRESH_ISSUE_URL = `https://api.github.com/repos/${REPO}/issues/2/comments`;
+  // 觸發方式：在 sync-trigger 分支 PUT 一次 .dashboard-sync-channel（只需 Contents 權限）
+  const REFRESH_CHANNEL_URL = `https://api.github.com/repos/${REPO}/contents/.dashboard-sync-channel`;
+  const REFRESH_BRANCH = 'sync-trigger';
   const CALC_POLL_MS = 15000, CALC_POLL_MAX = 16;   // 每 15 秒，最多 4 分鐘
   let calcPollTimer = null;
 
@@ -2539,21 +2541,30 @@
     }
 
     try {
-      const res = await fetch(REFRESH_ISSUE_URL, {
-        method: 'POST',
+      const statusHint = s => s === 401 ? '（Token 無效）'
+        : s === 403 ? '（Token 權限不足或被限流）'
+        : s === 404 ? '（找不到 sync-trigger 分支或 .dashboard-sync-channel 檔案，或 Token 無權限）' : '';
+      const getRes = await fetch(`${REFRESH_CHANNEL_URL}?ref=${REFRESH_BRANCH}&t=${Date.now()}`, {
+        headers: { Authorization: `token ${getToken()}`, Accept: 'application/vnd.github.v3+json' },
+        cache: 'no-store'
+      });
+      if (!getRes.ok) throw new Error(`HTTP ${getRes.status}${statusHint(getRes.status)}`);
+      const { sha } = await getRes.json();
+      const res = await fetch(REFRESH_CHANNEL_URL, {
+        method: 'PUT',
         headers: {
           Authorization: `token ${getToken()}`,
           Accept: 'application/vnd.github.v3+json',
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ body: 'refresh:full ' + new Date().toISOString() }),
+        body: JSON.stringify({
+          message: 'trigger: refresh full',
+          branch: REFRESH_BRANCH,
+          sha,
+          content: btoa(unescape(encodeURIComponent('refresh:full ' + new Date().toISOString() + '\n'))),
+        }),
       });
-      if (!res.ok) {
-        const hint = res.status === 401 ? '（Token 無效）'
-          : res.status === 403 ? '（Token 權限不足或被限流）'
-          : res.status === 404 ? '（找不到 issue 或 Token 無權限）' : '';
-        throw new Error(`HTTP ${res.status}${hint}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}${statusHint(res.status)}`);
     } catch (e) {
       restore('通知失敗：' + errMsg(e), 'error');
       showToast('重抓通知失敗：' + errMsg(e), 'error', 5000);
