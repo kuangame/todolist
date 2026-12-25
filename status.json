@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T08:29:45+08:00",
+  "generated_at": "2026-12-25T20:30:33+08:00",
   "date": "2026-12-25",
   "timezone": "Asia/Taipei",
   "is_trading_day": false,
@@ -298,9 +298,9 @@
         },
         {
           "date": "2026-12-24",
-          "status": "ok",
-          "last_run": "2026-12-24T19:21:47+08:00",
-          "note": "已找到當日產出"
+          "status": "missing",
+          "last_run": null,
+          "note": "寬限已過，未找到當日產出"
         },
         {
           "date": "2026-12-23",
