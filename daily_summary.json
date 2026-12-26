@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-26",
   "items": [
-    "晨報系統穩定運行，Haiku API 33 秒完成，Discord 7 點發送正常",
-    "名片系統核心功能完成，待實測真實名片與自動排程機制",
+    "今日無 commit，各專案運行正常",
+    "晨報系統穩定 33 秒完成，Discord 早安晨報照常發送",
+    "名片系統核心功能可用，待真實名片實測",
     "股票匯集器缺自動排程，目前手動跑 stock_sync.py",
-    "Calendar 權限 bug 待確認，launchd TCC 可能擋掉行事曆存取",
-    "Dashboard 晨報單頁化改版已完成，本機未 push 待確認"
+    "Calendar 權限 bug 待確認，明天查 discord-morning-error.log"
   ]
 }
