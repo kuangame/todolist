@@ -624,8 +624,9 @@
     @media (max-width: 600px) {
       .pnl-ledger-body .result-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    /* 左欄低於 ~560px 就太擠（三張卡片＋表格），改單欄，本月損益接在下方 */
-    @media (max-width: 860px) {
+    /* 左欄放不下對帳簿表格（約 746px）就改單欄，本月損益接在下方。兩欄需視窗 ≥1080（覆蓋式捲軸）／
+       ≥1097（Windows 傳統捲軸：頁面＋表格各吃 17px），取 1120 起才兩欄，留約 20px 餘裕 */
+    @media (max-width: 1119px) {
       .calc-layout { grid-template-columns: minmax(0, 1fr); }
       .calc-side { position: static; }
     }
