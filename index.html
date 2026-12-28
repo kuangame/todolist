@@ -560,6 +560,7 @@
     .pnl-month-row > span:first-child { white-space: nowrap; }
     .pnl-month-row .v { font-family: var(--mono); font-size: 15px; white-space: nowrap; text-align: right; min-width: 0; }
     .pnl-month-row.total .v { font-size: 18px; }
+    .pnl-year { margin-top: 14px; }
     .pnl-ledger { margin-top: 14px; }
     .pnl-ledger-head {
       width: 100%;
@@ -1622,10 +1623,14 @@
     </div>
    </div>
 
-   <!-- 右側：本月損益加總 -->
+   <!-- 右側：本月／年度損益加總 -->
    <div class="calc-side">
     <div class="pnl-month" id="pnl-month">
       <h4>本月損益加總</h4>
+      <div class="pnl-empty">尚無對帳資料</div>
+    </div>
+    <div class="pnl-month pnl-year" id="pnl-year">
+      <h4>年度損益加總</h4>
       <div class="pnl-empty">尚無對帳資料</div>
     </div>
    </div>
@@ -2652,6 +2657,7 @@
   function renderPnlEmpty() {
     document.getElementById('pnl-ledger-body').innerHTML = '<div class="pnl-empty">尚無對帳資料</div>';
     document.getElementById('pnl-month').innerHTML = '<h4>本月損益加總</h4><div class="pnl-empty">尚無對帳資料</div>';
+    document.getElementById('pnl-year').innerHTML = '<h4>年度損益加總</h4><div class="pnl-empty">尚無對帳資料</div>';
   }
 
   function renderPnl(pnl) {
@@ -2714,6 +2720,25 @@
         ${PNL_VOL_ACCOUNTS.map((b, i) => `
         <div class="pnl-month-row"><span>${b}</span><span class="v">${volFmt(mVol[i])}</span></div>`).join('')}
         <div class="pnl-month-row total"><span>合計</span><span class="v">${volFmt(mVolTotal)}</span></div>
+      </div>`;
+
+    const year = today.slice(0, 4);
+    const yRows = rows.filter(r => r.d.startsWith(year));
+    const ySum = PNL_ACCOUNTS.map((_, i) => yRows.reduce((a, r) => a + r.vals[i], 0));
+    const yTotal = ySum.reduce((a, b) => a + b, 0);
+    const yVol = PNL_VOL_ACCOUNTS.map((_, i) => yRows.reduce((a, r) => a + r.vol[i], 0));
+    const yVolTotal = yVol.reduce((a, b) => a + b, 0);
+    document.getElementById('pnl-year').innerHTML = `
+      <h4>年度損益加總 <span style="font-family:var(--mono);font-weight:400;">${year}</span></h4>
+      ${PNL_ACCOUNTS.map((b, i) => `
+      <div class="pnl-month-row"><span>${b}</span><span class="v">${pnlFmt(ySum[i])}</span></div>`).join('')}
+      <div class="pnl-month-row total"><span>總計</span><span class="v">${pnlFmt(yTotal)}</span></div>
+      <div class="pnl-month-row"><span>交易天數</span><span class="v">${yRows.length} 天</span></div>
+      <div class="pnl-vol">
+        <h4>年度交易量 <span style="font-family:var(--mono);font-weight:400;">元</span></h4>
+        ${PNL_VOL_ACCOUNTS.map((b, i) => `
+        <div class="pnl-month-row"><span>${b}</span><span class="v">${volFmt(yVol[i])}</span></div>`).join('')}
+        <div class="pnl-month-row total"><span>合計</span><span class="v">${volFmt(yVolTotal)}</span></div>
       </div>`;
   }
 
@@ -3907,6 +3932,7 @@
     { sel: '#daily-bar', head: '.daily-bar-label', key: () => 'daily-bar' },
     { sel: '#tab-calc .export-section', head: 'h4', key: () => 'calc:export' },
     { sel: '#pnl-month', head: 'h4', key: () => 'calc:pnl-month' },
+    { sel: '#pnl-year', head: 'h4', key: () => 'calc:pnl-year' },
   ];
   function dashFoldOpen(key) {
     try { return localStorage.getItem('dash-collapse:' + key) !== 'closed'; } catch (e) { return true; }
@@ -3945,7 +3971,7 @@
     const head = e.target.closest && e.target.closest('.dash-fold-head');
     if (head && head === e.target) { e.preventDefault(); dashFoldToggle(head); }
   });
-  ['pnl-month'].forEach(id => {
+  ['pnl-month', 'pnl-year'].forEach(id => {
     const el = document.getElementById(id);
     if (el) new MutationObserver(dashFoldApply).observe(el, { childList: true, subtree: true });
   });
