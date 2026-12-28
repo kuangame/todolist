@@ -543,6 +543,14 @@
     /* ── 對帳簿 / 本月損益（台股習慣：紅賺綠賠，跟上面 .pos/.neg 相反，另開 class）── */
     .pnl-up   { color: var(--neg); font-weight: 700; }
     .pnl-down { color: var(--pos); font-weight: 700; }
+    /* 交割分頁獨自跳出 .container 的 1000px 上限（最寬 1240px），讓對帳簿「合計」欄不被切掉；
+       header／分頁列與其他分頁寬度不變。100vw 含捲軸寬，故扣 56px（body 左右 padding 32 + 預留 Windows 捲軸），
+       窄螢幕時 max() 取回 100%，等同沒放寬 */
+    #tab-calc {
+      --calc-w: max(100%, min(1240px, calc(100vw - 56px)));
+      width: var(--calc-w);
+      margin-left: calc((100% - var(--calc-w)) / 2);
+    }
     /* 左右兩欄：左欄 minmax(0,1fr) + min-width:0 防止內容把欄位撐爆；右欄固定寬、頂端對齊、sticky，
        左欄對帳簿展開只會拉長左欄，不會改變右欄 */
     .calc-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
