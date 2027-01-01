@@ -1,9 +1,10 @@
 {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "items": [
-    "年終盤點完成 晨報系統穩定運行 股票匯集器核心功能可用",
-    "名片系統全流程驗證通過 待真實名片實測與自動排程",
-    "Discord 晨報 Calendar 權限 bug 待明早檢查 log 確認",
-    "Dashboard 晨報單頁化改版完成 但國內新聞流程仍需修復"
+    "晨報系統穩定運行中，Haiku API 平均 33 秒完成",
+    "名片系統核心功能可用，待真實名片測試與自動排程",
+    "股票匯集器缺自動排程，目前手動跑 stock_sync.py",
+    "Discord 晨報行事曆權限 bug 待確認，需查 discord-morning-error.log",
+    "Dashboard 晨報單頁化已完成，尚未 push GitHub"
   ]
 }
