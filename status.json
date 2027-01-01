@@ -1,8 +1,8 @@
 {
-  "generated_at": "2027-01-01T08:29:38+08:00",
+  "generated_at": "2027-01-01T20:35:10+08:00",
   "date": "2027-01-01",
   "timezone": "Asia/Taipei",
-  "is_trading_day": true,
+  "is_trading_day": false,
   "tasks": [
     {
       "id": "tw-premarket",
@@ -11,15 +11,15 @@
       "schedule": "07:50",
       "days": "trading",
       "line": true,
-      "status": "missing",
+      "status": "not_today",
       "last_run": null,
-      "note": "寬限已過，未找到當日產出",
+      "note": "今日不排程",
       "history": [
         {
           "date": "2027-01-01",
-          "status": "missing",
+          "status": "not_today",
           "last_run": null,
-          "note": "寬限已過，未找到當日產出"
+          "note": "今日不排程"
         },
         {
           "date": "2026-12-31",
@@ -66,15 +66,15 @@
       "schedule": "21:30",
       "days": "trading",
       "line": true,
-      "status": "pending",
+      "status": "not_today",
       "last_run": null,
-      "note": "尚未到排程時間",
+      "note": "今日不排程",
       "history": [
         {
           "date": "2027-01-01",
-          "status": "pending",
+          "status": "not_today",
           "last_run": null,
-          "note": "尚未到排程時間"
+          "note": "今日不排程"
         },
         {
           "date": "2026-12-31",
@@ -231,15 +231,15 @@
       "schedule": "07:30",
       "days": "trading",
       "line": false,
-      "status": "ok",
-      "last_run": "2027-01-01T07:34:37+08:00",
-      "note": "已找到當日產出",
+      "status": "not_today",
+      "last_run": null,
+      "note": "今日不排程",
       "history": [
         {
           "date": "2027-01-01",
-          "status": "ok",
-          "last_run": "2027-01-01T07:34:37+08:00",
-          "note": "已找到當日產出"
+          "status": "not_today",
+          "last_run": null,
+          "note": "今日不排程"
         },
         {
           "date": "2026-12-31",
@@ -286,21 +286,21 @@
       "schedule": "19:30",
       "days": "trading",
       "line": false,
-      "status": "pending",
+      "status": "not_today",
       "last_run": null,
-      "note": "尚未到排程時間",
+      "note": "今日不排程",
       "history": [
         {
           "date": "2027-01-01",
-          "status": "pending",
+          "status": "not_today",
           "last_run": null,
-          "note": "尚未到排程時間"
+          "note": "今日不排程"
         },
         {
           "date": "2026-12-31",
-          "status": "ok",
-          "last_run": "2026-12-31T19:29:09+08:00",
-          "note": "已找到當日產出"
+          "status": "missing",
+          "last_run": null,
+          "note": "寬限已過，未找到當日產出"
         },
         {
           "date": "2026-12-30",
@@ -341,15 +341,15 @@
       "schedule": "20:00",
       "days": "trading",
       "line": true,
-      "status": "pending",
+      "status": "not_today",
       "last_run": null,
-      "note": "尚未到排程時間",
+      "note": "今日不排程",
       "history": [
         {
           "date": "2027-01-01",
-          "status": "pending",
+          "status": "not_today",
           "last_run": null,
-          "note": "尚未到排程時間"
+          "note": "今日不排程"
         },
         {
           "date": "2026-12-31",
@@ -396,15 +396,15 @@
       "schedule": "19:50",
       "days": "trading",
       "line": false,
-      "status": "pending",
+      "status": "not_today",
       "last_run": null,
-      "note": "尚未到排程時間",
+      "note": "今日不排程",
       "history": [
         {
           "date": "2027-01-01",
-          "status": "pending",
+          "status": "not_today",
           "last_run": null,
-          "note": "尚未到排程時間"
+          "note": "今日不排程"
         },
         {
           "date": "2026-12-31",
@@ -451,15 +451,15 @@
       "schedule": null,
       "days": "trading",
       "line": false,
-      "status": "pending",
+      "status": "not_today",
       "last_run": null,
-      "note": "對帳簿當日尚未寫入；確切排程時間未確認",
+      "note": "今日不排程",
       "history": [
         {
           "date": "2027-01-01",
-          "status": "pending",
+          "status": "not_today",
           "last_run": null,
-          "note": "對帳簿當日尚未寫入；確切排程時間未確認"
+          "note": "今日不排程"
         },
         {
           "date": "2026-12-31",
@@ -671,15 +671,15 @@
       "schedule": "21:45",
       "days": "trading",
       "line": false,
-      "status": "unknown",
+      "status": "not_today",
       "last_run": null,
-      "note": "交易日 21:45 主持討論，結論私下傳給使用者；無固定產出檔。",
+      "note": "今日不排程",
       "history": [
         {
           "date": "2027-01-01",
-          "status": "unknown",
+          "status": "not_today",
           "last_run": null,
-          "note": "交易日 21:45 主持討論，結論私下傳給使用者；無固定產出檔。"
+          "note": "今日不排程"
         },
         {
           "date": "2026-12-31",
